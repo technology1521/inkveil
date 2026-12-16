@@ -32,6 +32,15 @@
     if(m.type!=='step') {next.x2=X+dx;next.y2=Y+dy}
     return next
   }
+  // Leave room outside the requested edge, with the other axis centered.
+  // Scroll containers clamp the result at the first and last image pixels.
+  function edgeScroll(m,edge,zoom,width,height){
+    const x=edge==='left'?m.x*zoom-width*.3:edge==='right'?m.x2*zoom-width*.7:
+      (m.x+m.x2)*zoom/2-width/2
+    const y=edge==='top'?m.y*zoom-height*.3:edge==='bottom'?m.y2*zoom-height*.7:
+      (m.y+m.y2)*zoom/2-height/2
+    return {x,y}
+  }
   function handles(m,W,H){
     if(m.type==='step') return [{x:m.x+(m.x+m.r<W?m.r:-m.r),y:m.y}]
     const {x,y,x2,y2}=m
@@ -137,5 +146,5 @@
     for(const m of marks) if(m.type==='mask') ctx.fillRect(m.x,m.y,m.x2-m.x,m.y2-m.y)
     ctx.restore()
   }
-  return Object.freeze({limit,black,accent,clamp,dist,create,move,resize,handles,pick,history,paint})
+  return Object.freeze({limit,black,accent,clamp,dist,create,move,edgeScroll,resize,handles,pick,history,paint})
 })

@@ -6,7 +6,7 @@ button,input,a{color:inherit;font:inherit}
 button,a{border:none;cursor:pointer;background:none;text-decoration:none;padding:0;font-weight:650;white-space:nowrap;touch-action:manipulation}
 button:disabled{cursor:default;opacity:.4}
 button:hover:not(:disabled),a:hover{color:var(--rust)}
-button:focus-visible,input:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:3px solid #345bcd;outline-offset:2px}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:3px solid #345bcd;outline-offset:2px}
 h1,h2,h3,p,ul{margin:0}
 button,header,.brand,nav,.start,.primary,.toolbar,#tools,.history,.status,.info,.zoom,.asideTitle,#list button,footer,footer div,.dialogHead,.dialogFoot,.proofBar{display:flex;align-items:center;gap:10px}
 header,.start,.toolbar,.status,.asideTitle,.dialogHead,.proofBar{justify-content:space-between}
@@ -90,7 +90,27 @@ dialog::backdrop{background:#171821ae;backdrop-filter:blur(3px)}
 .proofBar{margin:11px 0;font-size:14px}
 #verified{color:#186245}
 #verified.warn{color:var(--rust)}
-#proofZoom{border:1px solid var(--line);border-radius:5px;padding:4px 10px}
+#verified{margin-right:auto}
+.proofBar button,#maskReview button,#maskPicker{padding:6px 12px;min-height:38px;border-radius:6px}
+.proofBar button{border:1px solid var(--line)}
+#inspect{color:var(--rust);border-color:#e7b39f;background:#fff1e7;gap:7px}
+#inspect:hover{background:#ffe2d2}
+#inspect svg{width:17px;height:17px}
+#inspect[aria-expanded=true] svg{display:none}
+#maskReview,.maskNav,.edges,.magnify{display:flex;align-items:center}
+#maskReview{justify-content:space-between;gap:8px;flex-wrap:wrap;padding:10px;background:#f1f0e9;border:1px solid var(--line);border-bottom:0;border-radius:8px 8px 0 0;font-size:14px}
+#maskReview button{min-width:40px;padding:6px 11px}
+.maskNav,.edges,.magnify{gap:2px}
+#maskPicker{cursor:pointer;background:var(--card);border:1px solid var(--line);color:var(--ink);font:600 14px/1.5 "Segoe UI","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+#maskReview button:hover:not(:disabled){background:#fffefa}
+#maskReview .edges button[aria-pressed=true]{color:var(--ink);background:var(--orange)}
+#maskReview .magnify button[aria-pressed=true]{color:white;background:var(--ink)}
+#proofArea.inspect{height:clamp(160px,calc(94dvh - 350px),48dvh);overscroll-behavior:contain;display:grid;place-items:safe center}
+#proofArea.inspect #proof{max-height:none;max-width:none;image-rendering:pixelated}
+#proofArea:focus-visible{outline-offset:-3px}
+#inspectHint{color:var(--ink);font-weight:600}
+#editMask{color:var(--rust);padding-left:0}
+#editMask:hover{text-decoration:underline}
 #proofArea{max-height:58dvh;overflow:auto;background:#eeeee8;border:1px solid var(--line)}
 #proof{display:block;margin:auto;max-width:100%;max-height:57dvh}
 #proofArea.full #proof{max-height:none;max-width:none}
@@ -119,6 +139,15 @@ dialog p{color:var(--muted);margin-top:12px;font-size:14px}
   .start{flex-wrap:wrap;gap:14px}
   .start p{font-size:14px}
   .start h2{font-size:clamp(26px,3.3vw,31px)}
+}
+@media(max-width:780px){
+  #maskReview{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;padding:7px}
+  .maskNav{grid-column:1 / -1}
+  #maskPicker{flex:1;min-width:0}
+  #maskReview button{padding:5px;min-width:34px;min-height:40px}
+  .edges button{flex:1}
+  #maskReview,#maskPicker{font-size:13px}
+  #proofArea.inspect{height:clamp(160px,calc(94dvh - 435px),43dvh)}
 }
 @media(max-width:680px){
   body{padding:0 12px}
@@ -162,7 +191,12 @@ dialog p{color:var(--muted);margin-top:12px;font-size:14px}
   .dialogFoot{gap:6px}
   .dialogFoot button{padding:8px 9px;font-size:13px;min-height:40px}
   #copyResult:not(:empty){order:4;width:100%}
-  .proofBar{font-size:13px}
+  .proofBar{font-size:13px;flex-wrap:wrap;gap:8px}
+  #verified{width:100%}
+  .proofBar button{min-height:40px}
+  #inspect{flex:1}
+  #preview{max-width:calc(100vw - 16px)}
+  #preview p{font-size:13px}
 }
 @media(max-width:410px){
   nav{gap:9px;font-size:12px}
@@ -177,5 +211,11 @@ dialog p{color:var(--muted);margin-top:12px;font-size:14px}
   nav{font-size:11px;gap:7px}
   #language{padding:4px}
   .primary button{font-size:13px}
+  #preview{padding:10px}
+  #preview .dialogHead h2{font-size:18px}
+  .proofBar{margin:5px 0;gap:5px;font-size:12px}
+  #preview p,.dialogFoot{margin-top:8px}
+  #maskReview{padding:4px;font-size:12px;gap:4px}
+  #maskReview button{padding:4px;min-width:31px}
   .dialogFoot button{font-size:12px;padding-inline:6px}
 }

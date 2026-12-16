@@ -47,3 +47,14 @@ test('history preserves a whole drag as one edit and discards an abandoned redo'
   for(let i=0;i<120;i++) h.undo()
   assert.equal(h.marks[0].x,29)
 })
+
+test('each jump keeps the requested edge and the adjacent pixels in view',()=>{
+  const large={type:'mask',x:570,y:530,x2:2320,y2:1780}
+  for(const level of [2,4]) for(const [width,height] of [[280,160],[1056,480]]){
+    for(const [edge,x,y] of [['left',570,1155],['top',1445,530],['right',2320,1155],['bottom',1445,1780]]){
+      const scroll=I.edgeScroll(large,edge,level,width,height)
+      const X=x*level-scroll.x,Y=y*level-scroll.y
+      assert(X>=width/4 && X<=width*.75 && Y>=height/4 && Y<=height*.75,edge)
+    }
+  }
+})

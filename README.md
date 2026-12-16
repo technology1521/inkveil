@@ -10,7 +10,17 @@ Prepare a screenshot for a bug report. Cover private details with solid rectangl
 
 1. Open the sample screenshot of a fictional Harbor console. Step 1 points to **Run again**, and step 2 marks **413 Content Too Large**. The archive is 29.8 MB and the limit is 25 MB.
 2. Drag the first mask away from the email, then undo. The editor still has the source while you work.
-3. Select **Review PNG**. The 1,440 × 912 export contains 24,938 verified mask pixels. Switch to **100%** to inspect the edges, then save or copy the PNG.
+3. Select **Review PNG**. The 1,440 × 912 export contains 24,938 verified mask pixels. Choose **Inspect masks** and step through the rectangles with the chevrons or pick one from the list.
+
+**Can you spot the exposed letter?**
+
+Select **Mask 1** in the editor. Change X from 73 to 97 and press Enter. Choose **Review PNG → Inspect masks → Left → 4×**. The count still reads 24,938, but part of the fictional email is visible just outside the box.
+
+![At 4× a fragment of the first letter appears to the left of the moved mask. The verified count is still 24,938.](docs/edges.png)
+
+Choose **Edit this mask** to jump straight to the rectangle. Undo the move, then review again. Jump to the left, top, right and bottom edges at 2× or 4×. Scroll or swipe along long edges. With a keyboard, Tab to the image and use the arrow keys. Select **Whole image** to check the rest before copying or saving the PNG.
+
+[See how the pixel check handles a misplaced mask](https://technology1521.github.io/notes/mask-check/).
 
 | [Fictional source](examples/harbor.png) | [Finished issue attachment](examples/issue.png) |
 | --- | --- |
@@ -47,4 +57,6 @@ Run the geometry, history and pixel checks with Node.js 22+.
 node --test tests/ink.test.cjs tests/pixels.test.cjs
 ```
 
-The optional offline browser checks use Playwright, Chromium and Sharp. Set `INKVEIL_BROWSER=chrome` for installed Chrome. Run `node tests/browser.cjs`, optionally followed by the path to a standalone HTML file. The tests use a mock clipboard, decode actual PNG downloads, compare mask edges and exercise touch controls.
+The optional offline browser checks use Playwright, Chromium and Sharp. Set `INKVEIL_BROWSER=chrome` for installed Chrome. Run `node tests/browser.cjs`, optionally followed by the path to a standalone HTML file. The tests use a mock clipboard, decode actual PNG downloads, check exposed text against the preview, verify unchanged downloads after zooming and exercise touch controls.
+
+[Report a problem](https://github.com/technology1521/inkveil/issues/new) using the Harbor example. Include the browser, mask coordinates and the edge that was hard to inspect. Keep private screenshots on your device.

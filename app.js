@@ -321,6 +321,70 @@
     view.classList.remove('drag')
     load(e.dataTransfer.files[0])
   })
+  const area=$('proofArea'), proof=$('proof'), picker=$('maskPicker')
+  let edge='left', magnification=2
+  function prepareMasks(){
+    picker.replaceChildren()
+    const masks=state.marks.map((m,i)=>({m,i})).filter(({m})=>m.type==='mask')
+    for(const [n,{m,i}] of masks.entries()){
+      const title=t('mask')+' '+(n+1)+' / '+masks.length+' · '+(m.x2-m.x)+' × '+(m.y2-m.y)
+      const option=node('option',title)
+      option.value=i
+      option.selected=selected===i
+      picker.append(option)
+    }
+    $('inspect').hidden=!masks.length
+    $('prevMask').disabled=$('nextMask').disabled=masks.length<=1
+    edge='left'
+    magnification=2
+  }
+  function jump(){
+    if($('maskReview').hidden || !picker.options.length) return
+    // Scale the verified canvas with CSS. Inspecting never paints over the PNG
+    // or allocates another full-resolution bitmap.
+    proof.style.width=W*magnification+'px'
+    proof.style.height=H*magnification+'px'
+    for(const b of document.querySelectorAll('[data-edge]')) b.setAttribute('aria-pressed',String(edge===b.dataset.edge))
+    for(const b of document.querySelectorAll('[data-scale]')) b.setAttribute('aria-pressed',String(magnification===Number(b.dataset.scale)))
+    const p=I.edgeScroll(state.marks[picker.value],edge,magnification,area.clientWidth,area.clientHeight)
+    area.scrollTo(p.x,p.y)
+  }
+  function inspect(active){
+    $('maskReview').hidden=$('editMask').hidden=$('inspectHint').hidden=!active
+    $('warning').hidden=$('back').hidden=$('proofZoom').hidden=active
+    $('inspect').setAttribute('aria-expanded',String(active))
+    $('inspectLabel').textContent=t(active?'whole':'inspect')
+    area.classList.toggle('inspect',active)
+    proof.style.width=proof.style.height=''
+    proofZoom(false)
+    if(active) jump()
+  }
+  $('inspect').onclick=()=>inspect($('maskReview').hidden)
+  picker.onchange=jump
+  for(const [id,step] of [['prevMask',-1],['nextMask',1]]){
+    $(id).onclick=()=>{
+      const count=picker.options.length
+      picker.selectedIndex=(picker.selectedIndex+step+count)%count
+      jump()
+    }
+  }
+  for(const b of document.querySelectorAll('[data-edge]')) b.onclick=()=>{edge=b.dataset.edge;jump()}
+  for(const b of document.querySelectorAll('[data-scale]')) b.onclick=()=>{magnification=Number(b.dataset.scale);jump()}
+  new ResizeObserver(jump).observe(area)
+  $('editMask').onclick=()=>{
+    selected=Number(picker.value)
+    const m=state.marks[selected]
+    $('preview').close()
+    tool='move'
+    render()
+    const pad=parseFloat(getComputedStyle($('mat')).paddingLeft)
+    const fitMask=Math.min((view.clientWidth-2*pad)/(m.x2-m.x),(view.clientHeight-2*pad)/(m.y2-m.y))
+    scale(Math.max(1,Math.min(magnification,fitMask*.8)))
+    const p=I.edgeScroll(m,fitMask*.8>=1?'center':edge,zoom,view.clientWidth,view.clientHeight)
+    view.scrollTo(p.x+pad,p.y+pad)
+    view.focus({preventScroll:true})
+    view.scrollIntoView({block:'nearest'})
+  }
   function proofZoom(full){
     $('proofArea').classList.toggle('full',full)
     $('proofZoom').textContent=full?t('fit'):'100%'
@@ -340,8 +404,9 @@
       $('verified').textContent=W+' × '+H+' · '+(covered?checked:t('zero'))
       $('verified').classList.toggle('warn',!covered)
       $('copyResult').textContent=''
+      prepareMasks()
+      inspect(false)
       $('preview').showModal()
-      proofZoom(false)
       message()
     }catch(err){message(err.message==='verify'?'verify':'export')}
     finally{
@@ -351,8 +416,11 @@
     }
   }
   $('preview').onclose=()=>{
+    if(reviewing || $('preview').open) return
     output=null
-    $('proof').width=$('proof').height=1
+    inspect(false)
+    picker.replaceChildren()
+    proof.width=proof.height=1
   }
   $('download').onclick=()=>{
     if(!output) return

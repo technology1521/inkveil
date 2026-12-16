@@ -86,10 +86,35 @@
 </main>
 <dialog id="preview" aria-labelledby="previewTitle">
   <div class="dialogHead"><h2 data-t="preview" id="previewTitle"></h2><button data-close data-label="close">×</button></div>
-  <div class="proofBar"><strong role="status" id="verified"></strong><button id="proofZoom"></button></div>
-  <div id="proofArea"><canvas id="proof"></canvas></div>
+  <div class="proofBar">
+    <strong role="status" id="verified"></strong>
+    <button id="inspect" aria-expanded="false" aria-controls="maskReview" hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6M7 10h6M10 7v6"/></svg>
+      <span id="inspectLabel"></span>
+    </button>
+    <button id="proofZoom"></button>
+  </div>
+  <div id="maskReview" hidden>
+    <div class="maskNav">
+      <button id="prevMask" data-label="prevMask"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <select id="maskPicker" data-label="pickMask"></select>
+      <button id="nextMask" data-label="nextMask"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+    </div>
+    <div class="edges" role="group" data-label="jumpEdge">
+      <button data-edge="left" data-t="leftEdge"></button>
+      <button data-edge="top" data-t="topEdge"></button>
+      <button data-edge="right" data-t="rightEdge"></button>
+      <button data-edge="bottom" data-t="bottomEdge"></button>
+    </div>
+    <div class="magnify" role="group" data-label="zoomMask">
+      <button data-scale="2">2×</button><button data-scale="4">4×</button>
+    </div>
+  </div>
+  <div id="proofArea" tabindex="0" data-label="pngView"><canvas id="proof"></canvas></div>
+  <p id="inspectHint" hidden data-t="inspectHint"></p>
   <p id="warning" data-t="warning"></p>
   <div class="dialogFoot">
+    <button id="editMask" data-t="editMask" hidden></button>
     <button id="back" data-close data-t="back"></button>
     <span id="copyResult" role="status"></span>
     <button class="outline" id="copy" data-t="copy"></button>

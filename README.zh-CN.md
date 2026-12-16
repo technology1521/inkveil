@@ -10,7 +10,17 @@
 
 1. 打开示例，查看虚构的 Harbor 构建面板截图。编号 1 指向 **Run again**，编号 2 标出 **413 Content Too Large**。上传失败是因为 29.8 MB 的压缩包超过了 25 MB 限制。
 2. 拖开第一个黑色矩形，查看下方的虚构邮箱，再点击撤销。编辑期间仍可调整遮挡。
-3. 点击「检查 PNG」。这份 1,440 × 912 的导出图里，共有 24,938 个遮挡像素通过核验。切换到 100% 查看边缘，再下载或复制 PNG。
+3. 点击「检查 PNG」。这份 1,440 × 912 的导出图里，共有 24,938 个遮挡像素通过核验。点「逐框检查」，用左右按钮切换遮挡框，或从下拉列表直接选择。
+
+**能找到漏出来的字母吗？**
+
+在编辑器中选中「遮挡 1」，把 X 从 73 改为 97，按回车。依次点击「检查 PNG → 逐框检查 → 左边 → 4×」。通过核验的像素仍有 24,938 个，黑框左边却露出了虚构邮箱的半个字母。
+
+![放大 4 倍后，遮挡框左侧露出第一个字母的一部分，核验数量仍为 24,938。](docs/edges-zh.png)
+
+点「调整此框」回到对应的矩形。撤销刚才的移动，再次检查。可跳到左、上、右、下四条边，放大 2 倍或 4 倍查看。沿长边滑动或滚动，使用键盘时可按 Tab 聚焦图片后按方向键。最后点「查看全图」，检查其他位置，再复制或下载 PNG。
+
+[为什么遮挡框放偏了也能通过像素核验？](https://technology1521.github.io/zh/notes/mask-check/)
 
 | [虚构原图](examples/harbor.png) | [用于 Issue 的配图](examples/issue.png) |
 | --- | --- |
@@ -47,4 +57,6 @@
 node --test tests/ink.test.cjs tests/pixels.test.cjs
 ```
 
-可选的离线浏览器测试使用 Playwright、Chromium 和 Sharp。要使用本机 Chrome，请设置环境变量 `INKVEIL_BROWSER=chrome`。运行 `node tests/browser.cjs`，也可在末尾传入单文件 HTML 路径。测试会模拟剪贴板、独立解码实际下载的 PNG、核对遮挡边缘并模拟触控操作。
+可选的离线浏览器测试使用 Playwright、Chromium 和 Sharp。要使用本机 Chrome，请设置环境变量 `INKVEIL_BROWSER=chrome`。运行 `node tests/browser.cjs`，也可在末尾传入单文件 HTML 路径。测试会模拟剪贴板、独立解码实际下载的 PNG、对比预览与下载图中的漏遮字符，验证放大前后文件一致，并模拟触控操作。
+
+[反馈问题](https://github.com/technology1521/inkveil/issues/new)时，可以用 Harbor 示例说明浏览器、遮挡框坐标和出问题的边缘。请把私人截图留在本机。
