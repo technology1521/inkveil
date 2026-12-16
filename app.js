@@ -274,8 +274,12 @@
     }
   })
 
+  const replacement=$('replace')
+  let candidate=null
+  function busy(){
+    return reviewing || drag || document.querySelector('dialog[open]')
+  }
   function reset(next,marks,isSample){
-    cancel()
     source?.close?.()
     source=next
     W=image.width=source.width
@@ -286,24 +290,51 @@
     example=isSample
     scale()
     render()
+  }
+  function releaseCandidate(){
+    candidate?.next.close?.()
+    candidate=null
+  }
+  function offer(next,marks,isSample){
     message()
+    // A drag or dialog can start while a file is decoding.
+    if(busy()){next.close?.();return}
+    document.querySelector('#coords input:focus')?.blur()
+    // The untouched sample has marks but no history. Even a blank image
+    // may have a deleted or undone mark the user can still recover.
+    if(!state?.canUndo && !state?.canRedo){reset(next,marks,isSample);return}
+    releaseCandidate()
+    candidate={next,marks,isSample}
+    $('replaceTitle').textContent=t(isSample?'loadSample':'replaceImage')
+    replacement.showModal()
+  }
+  replacement.onclose=()=>{
+    // The close event may arrive after another dialog has opened.
+    if(!replacement.open) releaseCandidate()
+  }
+  $('discard').onclick=()=>{
+    if(!replacement.open || !candidate) return
+    const {next,marks,isSample}=candidate
+    candidate=null
+    replacement.close()
+    reset(next,marks,isSample)
   }
   function sample(){
-    if(reviewing) return
+    if(busy()) return
     pending++
     $('review').disabled=false
     const demo=window.InkSample()
-    reset(demo.source,demo.marks,true)
+    offer(demo.source,demo.marks,true)
   }
   async function load(file){
-    if(!file || reviewing || document.querySelector('dialog[open]')) return
+    if(!file || busy()) return
     const request=++pending
     $('review').disabled=true
     message('loading')
     try{
       const bitmap=await P.decode(file)
       if(request!==pending){bitmap.close();return}
-      reset(bitmap,[],false)
+      offer(bitmap,[],false)
     }catch(err){
       if(request===pending) message(['animated','large'].includes(err.message)?err.message:'invalid')
     }finally{if(request===pending) $('review').disabled=false}

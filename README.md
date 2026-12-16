@@ -28,7 +28,9 @@ Choose **Edit this mask** to jump straight to the rectangle. Undo the move, then
 
 **Edit your own screenshot**
 
-Open the offline HTML or extract the source ZIP and double-click `index.html`. No server, account or runtime dependencies are needed. Open, drop or paste a static PNG, JPEG or WebP. Loading another image or choosing Sample replaces the current edit. The original file stays unchanged.
+Open the offline HTML or extract the source ZIP and double-click `index.html`. No server, account or runtime dependencies are needed. Open, drop or paste a static PNG, JPEG or WebP. The original file stays unchanged.
+
+If you have edits to undo or redo, Inkveil asks before switching images or loading **Sample**. Choose **Keep editing** or press Esc to keep your marks and history. **Discard edits** clears both, even if you saved a PNG. The PNG contains only the flattened image. An unreadable file leaves the current edit intact.
 
 | Tool | Shortcut | Gesture |
 | --- | --- | --- |
@@ -57,6 +59,6 @@ Run the geometry, history and pixel checks with Node.js 22+.
 node --test tests/ink.test.cjs tests/pixels.test.cjs
 ```
 
-The optional offline browser checks use Playwright, Chromium and Sharp. Set `INKVEIL_BROWSER=chrome` for installed Chrome. Run `node tests/browser.cjs`, optionally followed by the path to a standalone HTML file. The tests use a mock clipboard, decode actual PNG downloads, check exposed text against the preview, verify unchanged downloads after zooming and exercise touch controls.
+The optional offline browser checks use Playwright, Chromium and Sharp. Set `INKVEIL_BROWSER=chrome` for installed Chrome. Run `node tests/browser.cjs`, optionally followed by the path to a standalone HTML file. The tests use a mock clipboard, decode actual PNG downloads, check exposed text against the preview, verify unchanged downloads after zooming or cancelling an image replacement, and exercise touch controls.
 
 [Report a problem](https://github.com/technology1521/inkveil/issues/new) using the Harbor example. Include the browser, mask coordinates and the edge that was hard to inspect. Keep private screenshots on your device.

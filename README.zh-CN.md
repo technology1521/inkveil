@@ -28,7 +28,9 @@
 
 **标注自己的截图**
 
-打开离线 HTML 或解压源码后双击 `index.html`。无需账户、服务器或运行时依赖。打开、拖入或粘贴一张静态 PNG、JPEG 或 WebP。载入新图或切回示例会替换当前编辑，磁盘上的原文件保持不变。
+打开离线 HTML 或解压源码后双击 `index.html`。无需账户、服务器或运行时依赖。打开、拖入或粘贴一张静态 PNG、JPEG 或 WebP。磁盘上的原文件保持不变。
+
+只要还有可撤销或重做的编辑，换图或载入「示例」前，Inkveil 都会请你确认。点「继续编辑」或按 Esc，保留当前标注和历史记录。点「放弃编辑」会清空两者。下载的 PNG 只保留合成后的图像，无法恢复编辑。新图读取失败时，当前编辑会保留。
 
 | 工具 | 快捷键 | 用法 |
 | --- | --- | --- |
@@ -57,6 +59,6 @@
 node --test tests/ink.test.cjs tests/pixels.test.cjs
 ```
 
-可选的离线浏览器测试使用 Playwright、Chromium 和 Sharp。要使用本机 Chrome，请设置环境变量 `INKVEIL_BROWSER=chrome`。运行 `node tests/browser.cjs`，也可在末尾传入单文件 HTML 路径。测试会模拟剪贴板、独立解码实际下载的 PNG、对比预览与下载图中的漏遮字符，验证放大前后文件一致，并模拟触控操作。
+可选的离线浏览器测试使用 Playwright、Chromium 和 Sharp。要使用本机 Chrome，请设置环境变量 `INKVEIL_BROWSER=chrome`。运行 `node tests/browser.cjs`，也可在末尾传入单文件 HTML 路径。测试会模拟剪贴板、独立解码实际下载的 PNG、对比预览与下载图中的漏遮字符，验证放大或取消换图后导出的文件仍然一致，并模拟触控操作。
 
 [反馈问题](https://github.com/technology1521/inkveil/issues/new)时，可以用 Harbor 示例说明浏览器、遮挡框坐标和出问题的边缘。请把私人截图留在本机。

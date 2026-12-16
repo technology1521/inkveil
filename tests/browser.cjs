@@ -79,6 +79,13 @@ async function exercise(page,file){
     await at('file').setInputFiles({name:'private-fixture.'+type,mimeType:'image/'+type,buffer})
     await page.waitForFunction(()=>!document.querySelector('#review').disabled)
   }
+  // Synthetic file events never touch the system clipboard.
+  const sendImage=(kind,buffer)=>page.evaluate(({kind,bytes})=>{
+    const transfer=new DataTransfer()
+    transfer.items.add(new File([new Uint8Array(bytes)],'local.png',{type:'image/png'}))
+    document.dispatchEvent(kind==='paste'?new ClipboardEvent('paste',{clipboardData:transfer}):
+      new DragEvent('drop',{dataTransfer:transfer}))
+  },{kind,bytes:Array.from(buffer)})
   await page.goto(pathToFileURL(file).href+'#en')
   await at('image').waitFor()
   assert.equal(await read('count'),'6')
@@ -216,7 +223,16 @@ async function exercise(page,file){
   const source=()=>sharp(data,{raw:{width:W,height:H,channels:4}})
   const fixture=await source().withExif({IFD0:{ImageDescription:'private-fixture'}}).png().toBuffer()
   assert(fixture.includes(Buffer.from('private-fixture')))
+  // Undoing the last edit leaves redo history, even on the sample.
+  assert(await at('undo').isDisabled())
+  assert(await at('redo').isEnabled())
   await upload(fixture)
+  assert.equal(await page.evaluate(()=>document.activeElement.id),'keep')
+  await page.keyboard.press('Enter')
+  assert.equal(await read('count'),'6')
+  assert(await at('redo').isEnabled())
+  await upload(fixture)
+  await click('discard')
   assert.equal(await read('count'),'0')
   assert.equal(await read('dimensions'),'480 × 300')
   assert(await at('undo').isDisabled())
@@ -252,16 +268,37 @@ async function exercise(page,file){
   assert(await at('prevMask').isDisabled())
   assert(await at('nextMask').isDisabled())
   await click('inspect')
-  const redacted=await readback(await download(),W,H)
+  const saved=await download()
+  const redacted=await readback(saved,W,H)
   assert.equal(masked(redacted,W,[[60,40,80,66]]),5280)
   for(const [x,y] of [[59,40],[140,40],[61,39],[61,106],[479,299]]){
     const p=(y*W+x)*4
     assert.equal(redacted.readUInt32BE(p),clean.readUInt32BE(p))
   }
+  const mini=await sharp({create:{width:80,height:50,channels:3,background:'#5277a2'}}).png().toBuffer()
+  await sendImage('paste',mini)
+  assert((await download()).equals(saved),'a paste during review must leave the PNG intact')
   await click('back')
   await click('delete')
   assert.equal(await read('count'),'2')
   await click('undo')
+  await at('list .mask').first().click()
+  await click('in')
+  const zoom=await read('actual')
+  for(const kind of ['drop','paste','sample']){
+    if(kind==='sample') await click('sample')
+    else await sendImage(kind,mini)
+    await page.waitForSelector('#replace[open]')
+    assert.match(await read('replaceTitle'),kind==='sample'?/sample/:/image/)
+    if(kind==='drop') await page.keyboard.press('Escape')
+    else await click('keep')
+    assert.equal(await read('dimensions'),'480 × 300')
+    assert.equal(await read('actual'),zoom)
+    assert.equal(await read('count'),'3')
+    assert.equal(await at('field-x').inputValue(),'60')
+    assert(await at('undo').isEnabled())
+    assert(await at('redo').isEnabled())
+  }
   await upload(Buffer.from('not an image'))
   assert.match(await read('error'),/readable/)
   assert.equal(await read('count'),'3')
@@ -270,8 +307,19 @@ async function exercise(page,file){
   await upload(giant)
   assert.match(await read('error'),/8,192/)
   assert.equal(await read('count'),'3')
+  assert(await at('replace').isHidden())
+  await click('redo')
+  assert.equal(await read('count'),'2')
+  await click('undo')
+  await review()
+  assert((await download()).equals(saved),'cancelling and failed loads must preserve the editable source')
+  await click('back')
   await upload(await source().withMetadata({orientation:6}).jpeg().toBuffer(),'jpeg')
+  await sendImage('drop',mini)
+  await click('discard')
   assert.equal(await read('dimensions'),'300 × 480')
+  assert(await at('undo').isDisabled())
+  assert(await at('redo').isDisabled())
   await review()
   await readback(await download(),300,480)
   await click('back')
@@ -281,18 +329,42 @@ async function exercise(page,file){
   await review()
   await readback(await download(),480,300)
   await click('back')
-  // Synthetic file events avoid touching the system clipboard.
-  const mini=await sharp({create:{width:80,height:50,channels:3,background:'#5277a2'}}).png().toBuffer()
   for(const kind of ['drop','paste']){
     await click('sample')
-    await page.evaluate(({kind,bytes})=>{
-      const transfer=new DataTransfer()
-      transfer.items.add(new File([new Uint8Array(bytes)],'local.png',{type:'image/png'}))
-      document.dispatchEvent(kind==='paste'?new ClipboardEvent('paste',{clipboardData:transfer}):
-        new DragEvent('drop',{dataTransfer:transfer}))
-    },{kind,bytes:Array.from(mini)})
+    await sendImage(kind,mini)
     await page.waitForFunction(()=>document.getElementById('dimensions').textContent==='80 × 50')
   }
+  // A slow decode must neither overwrite a later choice nor leak its bitmap.
+  await page.evaluate(()=>{
+    const decode=window.createImageBitmap
+    window.createImageBitmap=async(...args)=>{
+      window.createImageBitmap=decode
+      window.delayed=await decode(...args)
+      await new Promise(resolve=>{window.resumeDecode=resolve})
+      return window.delayed
+    }
+  })
+  await sendImage('drop',fixture)
+  await page.waitForFunction(()=>!!window.resumeDecode)
+  await click('step')
+  await click('image')
+  await click('undo')
+  assert.equal(await read('count'),'0')
+  await click('sample')
+  assert.match(await read('replaceTitle'),/sample/)
+  await page.evaluate(()=>window.resumeDecode())
+  await page.waitForFunction(()=>window.delayed.width===0)
+  await click('discard')
+  assert.equal(await read('dimensions'),'1440 × 912')
+  assert.equal(await read('count'),'6')
+  assert(await at('redo').isDisabled())
+  // Pasting a file does not blur a coordinate field like a button click would.
+  await at('list .mask').first().click()
+  await at('field-x').fill('97')
+  await sendImage('paste',mini)
+  await click('keep')
+  assert.equal(await at('field-x').inputValue(),'97')
+  assert(await at('undo').isEnabled())
   assert.deepEqual(issues,[])
 }
 
@@ -313,6 +385,11 @@ async function touch(browser,file){
   await page.tap('#undo')
   assert.equal(await page.textContent('#count'),'7')
   await page.tap('#redo')
+  assert.equal(await page.textContent('#count'),'8')
+  await page.tap('#sample')
+  assert.match(await page.textContent('#replaceTitle'),/示例/)
+  assert.equal(await page.textContent('#keep'),'继续编辑')
+  await page.tap('#keep')
   assert.equal(await page.textContent('#count'),'8')
   await page.tap('#review')
   await page.waitForSelector('#preview[open]')
@@ -353,7 +430,7 @@ async function main(){
     await exercise(page,file)
     await page.close()
     await touch(browser,file)
-    console.log('Passed',path.basename(file),browser.version(),'offline · 18 layouts · 3 formats · pixel checks · mask inspection · clipboard mock · touch')
+    console.log('Passed',path.basename(file),browser.version(),'offline · 18 layouts · 3 formats · pixel checks · mask inspection · replacement guard · clipboard mock · touch')
   }finally{await browser.close()}
 }
 main().catch(e=>{console.error(e);process.exitCode=1})

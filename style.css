@@ -119,6 +119,10 @@ dialog p{color:var(--muted);margin-top:12px;font-size:14px}
 #back{padding-left:0}
 #copyResult{margin-left:auto;font-size:13px}
 #guide{width:min(96vw,570px)}
+#replace{width:min(94vw,440px)}
+#replace .dialogFoot{margin-top:20px;justify-content:flex-end}
+#discard{color:var(--rust);border-color:currentColor}
+#discard:hover{background:#ffece6}
 @media(max-width:1130px){
   .toolbar{padding-inline:8px}
   .toolbar button{padding-inline:8px}

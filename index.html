@@ -84,6 +84,14 @@
     <p data-t="privacy"></p>
   </footer>
 </main>
+<dialog id="replace" aria-labelledby="replaceTitle" aria-describedby="replaceWarning">
+  <div class="dialogHead"><h2 id="replaceTitle"></h2></div>
+  <p id="replaceWarning" data-t="replaceWarning"></p>
+  <div class="dialogFoot">
+    <button class="dark" id="keep" data-close data-t="keep" autofocus></button>
+    <button class="outline" id="discard" data-t="discard"></button>
+  </div>
+</dialog>
 <dialog id="preview" aria-labelledby="previewTitle">
   <div class="dialogHead"><h2 data-t="preview" id="previewTitle"></h2><button data-close data-label="close">×</button></div>
   <div class="proofBar">
